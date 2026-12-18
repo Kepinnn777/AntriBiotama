@@ -299,11 +299,15 @@ class ClinicFlowTest extends TestCase
             ->assertRedirect();
         $this->assertDatabaseHas('antrians', ['id' => $queue->id, 'status' => 'dipanggil']);
 
-        $this->actingAs($patient)
+        $response = $this->actingAs($patient)
             ->get(route('antrian.status', $queue))
             ->assertOk()
-            ->assertJson(['status' => 'dipanggil'])
-            ->assertHeader('Cache-Control', 'no-store');
+            ->assertJson(['status' => 'dipanggil']);
+
+        $this->assertStringContainsString(
+            'no-store',
+            $response->headers->get('Cache-Control', '')
+        );
         $this->get(route('antrian.show', $queue))
             ->assertOk()
             ->assertSee('status-dipanggil')

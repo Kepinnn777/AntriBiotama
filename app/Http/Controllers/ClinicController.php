@@ -577,6 +577,17 @@ class ClinicController extends Controller
         ];
 
         $availability = $this->queueAvailability($poli);
+
+        $hasPracticeToday = $poli->dokters->contains(
+            fn (Dokter $dokter): bool => $dokter->jadwal->contains(
+                fn ($jadwal): bool => (int) $jadwal->hari === (int) today()->dayOfWeekIso
+            )
+        );
+
+        $status = $availability['status'] === 'Penuh'
+            ? 'Penuh'
+            : ($hasPracticeToday ? 'Buka' : 'Tutup');
+
         $doctors = array_values($poli->dokters->map(fn (Dokter $dokter): array => [
             'name' => $dokter->name,
             'specialty' => $dokter->specialty,
@@ -590,9 +601,9 @@ class ClinicController extends Controller
             'name' => $poli->name,
             'description' => $poli->description ?: 'Layanan pemeriksaan dan konsultasi kesehatan di Klinik Biotama.',
             'doctors' => $doctors,
-            'status' => $availability['status'],
+            'status' => $status,
             'is_open' => $availability['is_open'],
-            'is_full' => $availability['status'] === 'Penuh',
+            'is_full' => $status === 'Penuh',
         ];
     }
 
