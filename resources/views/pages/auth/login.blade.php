@@ -1,63 +1,45 @@
 <x-layouts::auth :title="__('Log in')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Log in to your account')" :description="__('Enter your email and password below to log in')" />
-
-        <!-- Session Status -->
-        <x-auth-session-status class="text-center" :status="session('status')" />
-
-        {{-- @chisel-passkeys --}}
-        <x-passkey-verify />
-        {{-- @end-chisel-passkeys --}}
-
-        <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-6">
-            @csrf
-
-            <!-- Email Address -->
-            <flux:input
-                name="email"
-                :label="__('Email address')"
-                :value="old('email')"
-                type="email"
-                required
-                autofocus
-                autocomplete="email"
-                placeholder="email@example.com"
-            />
-
-            <!-- Password -->
-            <div class="relative">
-                <flux:input
-                    name="password"
-                    :label="__('Password')"
-                    type="password"
-                    required
-                    autocomplete="current-password"
-                    :placeholder="__('Password')"
-                    viewable
-                />
-
-                @if (Route::has('password.request'))
-                    <flux:link class="absolute top-0 text-sm end-0" :href="route('password.request')" wire:navigate>
-                        {{ __('Forgot your password?') }}
-                    </flux:link>
-                @endif
-            </div>
-
-            <!-- Remember Me -->
-            <flux:checkbox name="remember" :label="__('Remember me')" :checked="old('remember')" />
-
-            <div class="flex items-center justify-end">
-                <flux:button variant="primary" type="submit" class="w-full" data-test="login-button">
-                    {{ __('Log in') }}
-                </flux:button>
-            </div>
-        </form>
-
-        {{-- @chisel-registration --}}
-        <div class="space-x-1 text-sm text-center rtl:space-x-reverse text-zinc-600 dark:text-zinc-400">
-            <span>{{ __('Don\'t have an account?') }}</span>
-            <flux:link :href="route('register')" wire:navigate>{{ __('Sign up') }}</flux:link>
-        </div>
-        {{-- @end-chisel-registration --}}
+    <div class="auth-heading">
+        <span class="eyebrow">SELAMAT DATANG KEMBALI</span>
+        <h2>Masuk ke akun Anda</h2>
+        <p>Kelola kunjungan dan antrean klinik Anda dengan mudah.</p>
     </div>
+
+    <x-auth-session-status class="auth-status" :status="session('status')" />
+
+    <form method="POST" action="{{ route('login.store') }}" class="auth-form">
+        @csrf
+
+        <label class="form-field">
+            <span>Username atau email</span>
+            <span class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="m5 7 7 5 7-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <input name="email" value="{{ old('email') }}" type="text" required autofocus autocomplete="username" placeholder="Masukkan username atau email">
+            </span>
+            @error('email') <small class="field-error">{{ $message }}</small> @enderror
+        </label>
+
+        <label class="form-field">
+            <span class="field-label-row">
+                <span>Kata sandi</span>
+                @if (Route::has('password.request'))
+                    <a href="{{ route('password.request') }}" wire:navigate>Lupa kata sandi?</a>
+                @endif
+            </span>
+            <span class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <input name="password" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi">
+            </span>
+            @error('password') <small class="field-error">{{ $message }}</small> @enderror
+        </label>
+
+        <label class="remember-row"><input type="checkbox" name="remember" value="1" @checked(old('remember'))><span>Ingat saya</span></label>
+
+        <button class="button-primary auth-submit" type="submit" data-test="login-button">
+            Masuk
+        </button>
+    </form>
+
+    <p class="auth-switch">Belum punya akun? <a href="{{ route('register') }}" wire:navigate>Daftar sekarang</a></p>
+    <div class="auth-help"><span aria-hidden="true">✦</span> Data kesehatan Anda dijaga dengan aman</div>
 </x-layouts::auth>
