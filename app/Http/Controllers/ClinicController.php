@@ -4,19 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Models\Antrian;
 use App\Models\Dokter;
-use App\Models\JadwalPoli;
 use App\Models\Poli;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Support\Carbon;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 
 class ClinicController extends Controller
